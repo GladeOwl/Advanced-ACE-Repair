@@ -1,10 +1,21 @@
 #include "..\script_component.hpp"
-_Target = localNamespace getVariable "advrep_GUI_Target";
+/*
+ * Saves the maintenance note entered in the vehicle overview dialog.
+ *
+ * Arguments:
+ * None
+ *
+ * Return Value:
+ * None
+ *
+ * Public: No
+ */
 
-_Display = findDisplay 1664;
-_ctrl = _Display displayCtrl 1400;
-_text = ctrlText _ctrl;
+private _target = localNamespace getVariable "advrep_GUI_Target";
+private _display = findDisplay 1664;
+private _noteControl = _display displayCtrl 1400;
+private _note = ctrlText _noteControl;
 
-_Target setVariable ["advrep_GUI_note",_text];
+_target setVariable ["advrep_GUI_note", _note];
 
 hint "Text saved";
