@@ -1,4 +1,5 @@
 #include "..\script_component.hpp"
+
 /*
  * Registers advanced repair interactions for a vehicle class and caches the
  * major hitpoints used by the repair GUI.
@@ -31,10 +32,12 @@ private _majorParts = _vehicle call FUNC(getVehicleMajorParts);
 {
     _x params ["_hitPoint", "_selection", "_hitPointIndex", "_actionSuffix", "", "_distance", "_traceLabel"];
 
+    // Wheel
     if (_actionSuffix == "Wheel") then {
         private _position = compile format ["_target selectionPosition ['%1', 'HitPoints', 'AveragePoint'];", _selection];
         TRACE_3("Adding Wheel Actions",_hitPoint,_hitPointIndex,_selection);
 
+        // Replace Wheel
         private _replaceName = format ["Replace_%1_%2", _hitPointIndex, _hitPoint];
         private _replaceCondition = {[_this select 1, _this select 0, _this select 2 select 0, "ReplaceWheel"] call ace_repair_fnc_canRepair};
         private _replaceStatement = {[_this select 1, _this select 0, _this select 2 select 0, "ReplaceWheel"] call ace_repair_fnc_repair};
@@ -68,6 +71,7 @@ private _majorParts = _vehicle call FUNC(getVehicleMajorParts);
         ] call ace_interact_menu_fnc_createAction;
         [_vehicleClass, 0, [], _rootAction] call ace_interact_menu_fnc_addActionToClass;
 
+        // Remove Wheel
         private _removeName = format ["Remove_%1_%2", _hitPointIndex, _hitPoint];
         private _removeCondition = {[_this select 1, _this select 0, _this select 2 select 0, "RemoveWheel"] call ace_repair_fnc_canRepair};
         private _removeStatement = {[_this select 1, _this select 0, _this select 2 select 0, "RemoveWheel"] call ace_repair_fnc_repair};
@@ -84,6 +88,7 @@ private _majorParts = _vehicle call FUNC(getVehicleMajorParts);
         ] call ace_interact_menu_fnc_createAction;
         [_vehicleClass, 0, [_rootName], _removeAction] call ace_interact_menu_fnc_addActionToClass;
 
+        // Patch Wheel
         private _patchName = format ["Patch_%1_%2", _hitPointIndex, _hitPoint];
         private _patchCondition = {
             "vehicle" in ACEVAR(repair,patchWheelLocation) &&
@@ -106,10 +111,12 @@ private _majorParts = _vehicle call FUNC(getVehicleMajorParts);
         continue;
     };
 
+    // Track
     if (_actionSuffix == "Track") then {
         private _position = compile format ["_target selectionPosition ['%1', 'HitPoints', 'AveragePoint'];", _selection];
         TRACE_3("Adding Track Actions",_hitPoint,_hitPointIndex,_selection);
 
+        // Replace Track
         private _replaceName = format ["Replace_%1_%2", _hitPointIndex, _hitPoint];
         private _replaceCondition = {[_this select 1, _this select 0, _this select 2 select 0, "ReplaceTrack"] call ace_repair_fnc_canRepair};
         private _replaceStatement = {[_this select 1, _this select 0, _this select 2 select 0, "ReplaceTrack"] call ace_repair_fnc_repair};
@@ -142,6 +149,7 @@ private _majorParts = _vehicle call FUNC(getVehicleMajorParts);
         ] call ace_interact_menu_fnc_createAction;
         [_vehicleClass, 0, [], _rootAction] call ace_interact_menu_fnc_addActionToClass;
 
+        // Remove Track
         private _removeName = format ["Remove_%1_%2", _hitPointIndex, _hitPoint];
         private _removeCondition = {[_this select 1, _this select 0, _this select 2 select 0, "RemoveTrack"] call ace_repair_fnc_canRepair};
         private _removeStatement = {[_this select 1, _this select 0, _this select 2 select 0, "RemoveTrack"] call ace_repair_fnc_repair};
@@ -157,19 +165,23 @@ private _majorParts = _vehicle call FUNC(getVehicleMajorParts);
             _distance
         ] call ace_interact_menu_fnc_createAction;
         [_vehicleClass, 0, [_rootName], _removeAction] call ace_interact_menu_fnc_addActionToClass;
-    } else {
-        private _position = compile format ["_target selectionPosition ['%1', 'HitPoints'];", _selection];
-        TRACE_4("Adding major part actions",_traceLabel,_hitPoint,_hitPointIndex,_selection);
-        [
-            _vehicleClass,
-            _hitPointIndex,
-            _hitPoint,
-            _position,
-            _icon,
-            _actionSuffix,
-            _distance
-        ] call FUNC(addMajorPartActions);
+
+        continue;
     };
+
+    // Everything else
+    private _position = compile format ["_target selectionPosition ['%1', 'HitPoints'];", _selection];
+    TRACE_4("Adding major part actions",_traceLabel,_hitPoint,_hitPointIndex,_selection);
+    [
+        _vehicleClass,
+        _hitPointIndex,
+        _hitPoint,
+        _position,
+        _icon,
+        _actionSuffix,
+        _distance
+    ] call FUNC(addMajorPartActions);
+
 } forEach _majorParts;
 
 private _openGuiCondition = {[_this select 1, _this select 0, "", "OpenRepairGUI"] call ace_repair_fnc_canRepair};
